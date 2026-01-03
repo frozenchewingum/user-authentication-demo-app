@@ -4,12 +4,16 @@ import React, {
   useEffect,
   useState,
   ReactNode,
-} from 'react';
-import { supabase } from "@app-lib/supbase";
-import type { User } from '@supabase/supabase-js';
-import type { AuthContextType } from '@app-types/types';
+} from "react";
+import { supabase } from "@app-lib/supabase";
+import type { User } from "@supabase/supabase-js";
+import type {
+  AuthContextType,
+  SignInFormData,
+  SignUpFormData,
+} from "@app-types/types";
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 type Props = {
   children: ReactNode;
@@ -18,6 +22,7 @@ type Props = {
 export const AuthProvider = ({ children }: Props) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authLoading, setAuthLoading] = useState(false);
 
   useEffect(() => {
     const initSession = async () => {
@@ -39,35 +44,30 @@ export const AuthProvider = ({ children }: Props) => {
     };
   }, []);
 
-
-  const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      throw new Error(error.message);
+  const login = async (formData: SignInFormData) => {
+    setAuthLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword(formData);
+      if (error) throw new Error(error.message);
+    } finally {
+      setAuthLoading(false);
     }
   };
 
-
-  const signup = async (name: string, email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          name,
-        },
-      },
-    }); 
-
-    if (error) {
-      throw new Error(error.message);
+  const signup = async (formData: SignUpFormData) => {
+    setAuthLoading(true);
+    try {
+      const { email, password, name } = formData;
+      const { error } = await supabase.auth.signUp({
+        email: email,
+        password: password,
+        options: { data: { name: name } },
+      });
+      if (error) throw new Error(error.message);
+    } finally {
+      setAuthLoading(false);
     }
   };
-
 
   const logout = async () => {
     const { error } = await supabase.auth.signOut();
@@ -81,6 +81,7 @@ export const AuthProvider = ({ children }: Props) => {
       value={{
         user,
         loading,
+        authLoading,
         login,
         signup,
         logout,
@@ -91,11 +92,10 @@ export const AuthProvider = ({ children }: Props) => {
   );
 };
 
-
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };

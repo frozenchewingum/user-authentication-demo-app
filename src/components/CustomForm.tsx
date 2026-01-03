@@ -1,15 +1,23 @@
-import React from 'react';
-import { View, Button } from 'react-native';
-import FormInput from './FormInput';
-import type { CustomFormProps } from '@app-types/types';
+import React from "react";
+import { View, StyleSheet } from "react-native";
+import FormInput from "./FormInput";
+import type { CustomFormProps } from "@app-types/types";
+import StyledButton from "@app-components/StyledButton";
+import { useWatch } from "react-hook-form";
 
-export default function CustomForm({
+const CustomForm = ({
   fields,
   control,
+  formState,
+  buttonTitle = "Submit",
+  loading,
   onSubmit,
-}: CustomFormProps) {
+}: CustomFormProps) => {
+
+  const isDisabled = !formState.isValid;
+
   return (
-    <View>
+    <View style={styles.container}>
       {fields.map((field) => (
         <FormInput
           key={field.name}
@@ -23,7 +31,20 @@ export default function CustomForm({
         />
       ))}
 
-      <Button title="Submit" onPress={onSubmit} />
+      <View style={styles.buttonWrapper}>
+        <StyledButton title={buttonTitle} onPress={onSubmit} disabled={isDisabled} loading={loading} />
+      </View>
     </View>
   );
-}
+};
+
+export default CustomForm;
+
+const styles = StyleSheet.create({
+  container: {
+    marginTop: 16,
+  },
+  buttonWrapper: {
+    marginTop: 20,
+  },
+});

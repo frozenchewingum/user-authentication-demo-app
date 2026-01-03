@@ -8,24 +8,45 @@ import {
   Platform,
   TouchableOpacity,
   Text,
+  View,
+  StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { SignUpScreenProps } from "@app-types/types";
+import { SignUpScreenProps, SignUpFormData } from "@app-types/types";
 import CustomForm from "@app-components/CustomForm";
 import { useAuth } from "@app-context/AuthContext";
+import Toast from "react-native-root-toast";
 
-const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
+const SignUpScreen = ({ navigation }: SignUpScreenProps) => {
   const { signup } = useAuth();
+
   const schema = yup.object({
-    name: yup.string().max(50).required("Name required"),
-    email: yup.string().email().required("Email required"),
-    password: yup.string().required("Password required"),
+    name: yup
+      .string()
+      .required("Name is required")
+      .max(50, "Name must be at most 50 characters"),
+    email: yup
+      .string()
+      .required("Email is required")
+      .matches(
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+        "Invalid email format"
+      ),
+    password: yup
+      .string()
+      .required("Password is required")
+      .min(8, "Password must be at least 8 characters")
+      .matches(/[A-Z]/, "At least one uppercase letter")
+      .matches(/[a-z]/, "At least one lowercase letter")
+      .matches(/\d/, "At least one number")
+      .matches(/[@$!%*?&#]/, "At least one special character"),
     confirmPassword: yup
       .string()
-      .oneOf([yup.ref("password")], "Passwords must match"),
+      .required("Please confirm your password")
+      .oneOf([yup.ref("password")], "Passwords do not match"),
   });
 
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit, formState } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
       name: "",
@@ -33,57 +54,80 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
       password: "",
       confirmPassword: "",
     },
+    mode: "onChange",
+    reValidateMode: "onChange",
   });
 
+  const handleSignUp = async (data: SignUpFormData) => {
+    try {
+      await signup(data);
+      Toast.show("Sign up Successful!", {
+        duration: Toast.durations.SHORT,
+        position: Toast.positions.BOTTOM,
+      });
+    } catch (error: any) {
+      Toast.show(error || "Sign up Failed", {
+        duration: Toast.durations.LONG,
+        position: Toast.positions.BOTTOM,
+      });
+    }
+  };
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={80}
       >
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-          <Text style={{ fontSize: 50 }}>Sign Up</Text>
-          <CustomForm
-            control={control}
-            onSubmit={handleSubmit(async (data) => {
-              const { name, email, password } = data;
-              await signup(name, email, password);
-              console.log(data);
-            })}
-            fields={[
-              {
-                name: "email",
-                label: "Email",
-                placeholder: "Enter email",
-                keyboardType: "email-address",
-              },
-              {
-                name: "name",
-                label: "Name",
-                placeholder: "Enter Name",
-                keyboardType: "default",
-              },
-              {
-                name: "password",
-                label: "Password",
-                placeholder: "Enter password",
-                secureTextEntry: true,
-              },
-              {
-                name: "confirmPassword",
-                label: "Confirm Password",
-                placeholder: "Enter confirm password",
-                secureTextEntry: true,
-              },
-            ]}
-          />
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.header}>
+            <Text style={styles.title}>Create Account</Text>
+            <Text style={styles.subtitle}>Sign up to get started</Text>
+          </View>
+
+          <View style={styles.card}>
+            <CustomForm
+              control={control}
+              formState={formState}
+              onSubmit={handleSubmit(handleSignUp)}
+              fields={[
+                {
+                  name: "email",
+                  label: "Email",
+                  placeholder: "name@example.com",
+                  keyboardType: "email-address",
+                },
+                {
+                  name: "name",
+                  label: "Name",
+                  placeholder: "Your full name",
+                },
+                {
+                  name: "password",
+                  label: "Password",
+                  placeholder: "Create a password",
+                  secureTextEntry: true,
+                },
+                {
+                  name: "confirmPassword",
+                  label: "Confirm Password",
+                  placeholder: "Re-enter password",
+                  secureTextEntry: true,
+                },
+              ]}
+            />
+          </View>
 
           <TouchableOpacity
-            style={{ paddingTop: 20 }}
+            style={styles.footer}
             onPress={() => navigation.navigate("SignInScreen")}
           >
-            <Text>Already has an Account ?</Text>
+            <Text style={styles.footerText}>
+              Already have an account? <Text style={styles.link}>Sign In</Text>
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -92,3 +136,51 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
 };
 
 export default SignUpScreen;
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#F9FAFB",
+  },
+  scroll: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 32,
+    paddingBottom: 24,
+  },
+  header: {
+    marginBottom: 32,
+  },
+  title: {
+    fontSize: 36,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  subtitle: {
+    marginTop: 8,
+    fontSize: 16,
+    color: "#6B7280",
+  },
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
+  footer: {
+    marginTop: 24,
+    alignItems: "center",
+  },
+  footerText: {
+    fontSize: 14,
+    color: "#6B7280",
+  },
+  link: {
+    color: "#2563EB",
+    fontWeight: "600",
+  },
+});

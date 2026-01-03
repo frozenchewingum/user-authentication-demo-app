@@ -8,9 +8,9 @@ import {
 } from "react-native";
 import { Controller } from "react-hook-form";
 import type { FormInputProps } from "@app-types/types";
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from "@expo/vector-icons";
 
-const FormInput: React.FC<FormInputProps> = ({
+const FormInput = ({
   name,
   label,
   placeholder,
@@ -18,7 +18,7 @@ const FormInput: React.FC<FormInputProps> = ({
   rules,
   secureTextEntry = false,
   keyboardType = "default",
-}) => {
+}: FormInputProps) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(!secureTextEntry);
 
   const togglePasswordVisibility = () => setIsPasswordVisible((prev) => !prev);
@@ -30,39 +30,50 @@ const FormInput: React.FC<FormInputProps> = ({
       rules={rules}
       render={({
         field: { value, onChange, onBlur },
-        fieldState: { error },
-      }) => (
-        <View style={styles.container}>
-          {label && <Text style={styles.label}>{label}</Text>}
+        fieldState: { error, invalid, isTouched },
+      }) => {
+        const showSuccess = isTouched && !invalid && value !== '';
+        return (
+          <View style={styles.container}>
+            {label && <Text style={styles.label}>{label}</Text>}
 
-          <View style={styles.inputWrapper}>
-            <TextInput
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              placeholder={placeholder}
-              secureTextEntry={secureTextEntry && !isPasswordVisible}
-              keyboardType={keyboardType}
-              autoCapitalize="none"
-              style={[styles.input, error && styles.errorBorder]}
-            />
-            {secureTextEntry && (
-              <TouchableOpacity
-                onPress={togglePasswordVisibility}
-                style={styles.iconButton}
-              >
-            <Ionicons
-                  name={isPasswordVisible ? 'eye-off' : 'eye'}
-                  size={20}
-                  color="gray"
-                />
-              </TouchableOpacity>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder={placeholder}
+                secureTextEntry={secureTextEntry && !isPasswordVisible}
+                keyboardType={keyboardType}
+                autoCapitalize="none"
+                style={[styles.input, error && styles.inputError]}
+              />
+              {secureTextEntry && (
+                <TouchableOpacity
+                  onPress={togglePasswordVisibility}
+                  style={styles.icon}
+                >
+                  <Ionicons
+                    name={isPasswordVisible ? "eye-off" : "eye"}
+                    size={20}
+                    color="gray"
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {showSuccess && (
+              <Ionicons
+                name="checkmark-circle"
+                size={20}
+                color="green"
+                style={styles.success}
+              />
             )}
+            {error && <Text style={styles.error}>{error.message}</Text>}
           </View>
-
-          {error && <Text style={styles.error}>{error.message}</Text>}
-        </View>
-      )}
+        );
+      }}
     />
   );
 };
@@ -70,17 +81,41 @@ const FormInput: React.FC<FormInputProps> = ({
 export default FormInput;
 
 const styles = StyleSheet.create({
-  container: { marginBottom: 16 },
-  label: { marginBottom: 4, fontSize: 14, color: "#333" },
-  inputWrapper: { position: "relative" },
+  container: {
+    marginBottom: 16,
+  },
+  label: {
+    marginBottom: 4,
+    fontWeight: "500",
+  },
+  inputWrapper: {
+    position: "relative",
+  },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
+    borderRadius: 8,
     padding: 12,
-    borderRadius: 6,
     paddingRight: 40,
   },
-  iconButton: { position: "absolute", right: 10, top: 12 },
-  errorBorder: { borderColor: "red" },
-  error: { color: "red", fontSize: 12, marginTop: 4 },
+  inputError: {
+    borderColor: "red",
+  },
+  icon: {
+    position: "absolute",
+    right: 10,
+    top: 12,
+  },
+  success: {
+    color: "green",
+    marginTop: 4,
+    fontSize: 14,
+    display: "flex",
+    alignSelf: "flex-end",
+  },
+  error: {
+    color: "red",
+    marginTop: 4,
+    fontSize: 12,
+  },
 });

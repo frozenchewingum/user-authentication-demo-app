@@ -1,6 +1,7 @@
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { User } from "@supabase/supabase-js";
 import { RegisterOptions, Control } from 'react-hook-form';
+import { GestureResponderEvent } from "react-native";
 
 export type RootStackParamList = {
 SplashScreen: undefined;
@@ -23,9 +24,20 @@ export type SignUpScreenProps = {
 export interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  signup: (name: string, email: string, password: string) => Promise<void>;
+  authLoading: boolean;
+  login: (formData: SignInFormData) => Promise<void>;
+  signup: (formData: SignUpFormData) => Promise<void>;
   logout: () => Promise<void>;
+}
+
+export interface SignInFormData {
+  email: string;
+  password: string;
+}
+
+export interface SignUpFormData extends SignInFormData {
+  name: string;
+  confirmPassword: string;
 }
 
 export interface FormInputProps {
@@ -49,6 +61,18 @@ interface FieldConfig {
 
 export interface CustomFormProps {
   fields: FieldConfig[];
+  formState: any;
   control: any;
+  buttonTitle?: string;
+  loading?: boolean;
   onSubmit: () => void;
 }
+
+export interface StyledButtonProps {
+  title: string;
+  onPress: (event: GestureResponderEvent) => void;
+  disabled?: boolean;
+  loading?: boolean;
+  type?: "primary" | "secondary";
+  style?: object;
+};

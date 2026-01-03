@@ -97,6 +97,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     paddingRight: 40,
+    color: "#000"
   },
   inputError: {
     borderColor: "red",

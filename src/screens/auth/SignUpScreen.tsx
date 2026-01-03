@@ -66,7 +66,7 @@ const SignUpScreen = ({ navigation }: SignUpScreenProps) => {
         position: Toast.positions.BOTTOM,
       });
     } catch (error: any) {
-      Toast.show(error || "Sign up Failed", {
+      Toast.show(error?.message || "Sign up Failed", {
         duration: Toast.durations.LONG,
         position: Toast.positions.BOTTOM,
       });
@@ -108,13 +108,13 @@ const SignUpScreen = ({ navigation }: SignUpScreenProps) => {
                 {
                   name: "password",
                   label: "Password",
-                  placeholder: "Create a password",
+                  placeholder: "Enter your password",
                   secureTextEntry: true,
                 },
                 {
                   name: "confirmPassword",
                   label: "Confirm Password",
-                  placeholder: "Re-enter password",
+                  placeholder: "Re-enter your password",
                   secureTextEntry: true,
                 },
               ]}

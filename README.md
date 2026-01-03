@@ -91,6 +91,3 @@ The **User Authentication App** is a React Native application designed to provid
 [Download APK](https://drive.google.com/file/d/1DmW0ppqV6MHbcfspVaMlHVP5HFXdNlmX/view?usp=sharing)
 ---
 
-### License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.

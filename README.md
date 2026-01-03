@@ -75,16 +75,20 @@ The **User Authentication App** is a React Native application designed to provid
 
 ### Screenshots
 
-![Sign-In Screen](assets/screenshots/signin.jpg)
-![Sign-Up Screen](assets/screenshots/signup.jpg)
-![Home Screen](assets/screenshots/home.jpg)
+#### Sign-In
+<img src="assets/screenshots/signin.jpg" width="360">
 
-### Demo Video
+#### Sign-Up
+<img src="assets/screenshots/signup.jpg" width="360">
 
-[Watch the Demo](assets/gif/demo.gif)
+#### Home
+<img src="assets/screenshots/home.jpg" width="360">
 
-### Demo APK
-[Try out the app !](https://drive.google.com/file/d/1DmW0ppqV6MHbcfspVaMlHVP5HFXdNlmX/view?usp=sharing)
+### Demo
+<img src="assets/gif/demo.gif" width="360">
+
+### Try out the app !
+[Download APK](https://drive.google.com/file/d/1DmW0ppqV6MHbcfspVaMlHVP5HFXdNlmX/view?usp=sharing)
 ---
 
 ### License
